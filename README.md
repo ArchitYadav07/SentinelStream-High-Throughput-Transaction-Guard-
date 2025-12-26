@@ -1,8 +1,4 @@
-To keep everything organized, I have combined your **README.md** (using the HTML/Markdown hybrid), the **Requirements** list, and a **Quick Start** guide into one single block below.
 
-You can copy the entire block below and paste it into a file named `README.md` in your project's root folder.
-
-markdown
 <div align="center">
   <h1>🛡️ Sentinel-Stream</h1>
   <h3>High Throughput Transaction Guard</h3>
@@ -96,4 +92,4 @@ uvicorn main:app --reload
 * **Server:** Uvicorn (ASGI server)
 * **ML:** Scikit-learn / XGBoost
 
-```
+`
