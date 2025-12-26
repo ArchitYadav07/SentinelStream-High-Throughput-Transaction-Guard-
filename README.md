@@ -1,23 +1,45 @@
-# Sentinel-Steeam : High Throughput Transaction Guard
-SentinelStream is a real-time fraud detection system for neo-banks, processing thousands of card transactions per second. It sits between the payment gateway and ledger, flagging fraud in under 200ms using rule-based checks and a predictive ML model.
+<div align="center">
+  <h1>🛡️ Sentinel-Stream</h1>
+  <h3>High Throughput Transaction Guard</h3>
+  <p><i>Processing thousands of card transactions per second with < 200ms latency.</i></p>
+
+  <img src="https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi" alt="FastAPI">
+  <img src="https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/ML-Scikit--Learn-F7931E?style=for-the-badge&logo=scikit-learn" alt="ML">
+  <img src="https://img.shields.io/badge/CI/CD-GitHub%20Actions-2088FF?style=for-the-badge&logo=github-actions" alt="GitHub Actions">
+</div>
+
+<hr />
 
 ## 📌 Project Overview
-SentinelStream is a real-time fraud detection system for neo-banks, processing thousands of card transactions per second. It sits between the payment gateway and ledger, flagging fraud in under 200ms using rule-based checks and a predictive ML model.
+**SentinelStream** is a real-time fraud detection system designed for neo-banks. It sits strategically between the payment gateway and the ledger, utilizing a hybrid approach of **rule-based engines** and **predictive ML models** to flag suspicious activity instantly.
+
+
 
 ## 🏗️ Architecture
-- FastAPI for real-time APIs
-- Machine Learning for fraud scoring
-- PostgreSQL for analytics (Star Schema)
-- GitHub Actions for CI/CD
+* **FastAPI:** High-performance real-time API layer.
+* **ML Engine:** Predictive scoring for fraud probability.
+* **PostgreSQL:** Structured analytics using a Star Schema.
+* **GitHub Actions:** Automated testing and deployment.
 
 ## 🎯 Key Features
-- Real-time transaction scoring
-- Fraud analytics and monitoring
-- Audit-ready data storage
-- CI/CD enabled repository
+- **Real-time Scoring:** Under 200ms response time.
+- **Fraud Analytics:** Deep dive into transaction patterns.
+- **Audit-Ready:** Immutable-style storage for financial compliance.
 
 ## 📅 Development Plan
-Week 1: Planning, SRS, DB Schema, CI/CD  
-Week 2: Core API  
-Week 3: ML Engine  
-Week 4: Security & Deployment
+| Phase | Focus |
+| :--- | :--- |
+| **Week 1** | Planning, SRS, DB Schema, CI/CD |
+| **Week 2** | Core API Development |
+| **Week 3** | Machine Learning Engine Integration |
+| **Week 4** | Security Hardening & Deployment |
+
+---
+
+## 🚀 Getting Started
+
+### 1. Install Dependencies
+```bash
+pip install -r requirements.txt
+uvicorn main:app --reload
