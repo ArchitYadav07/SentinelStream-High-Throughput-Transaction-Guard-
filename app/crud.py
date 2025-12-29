@@ -9,18 +9,14 @@ class CRUD:
     #      USER METHODS
     # ==========================
     
-    async def get_all_users(self, async_session: async_sessionmaker[AsyncSession]):
-        async with async_session() as session:
-            statement = select(User).order_by(User.id)
-            result = await session.execute(statement)
-            return result.scalars().all()
+    async def get_all_users(self, session: AsyncSession):
+        result = await session.execute(select(User).options(selectinload(User.transactions)))
+        return result.scalars().all()
 
-    async def get_user_by_id(self, async_session: async_sessionmaker[AsyncSession], user_id: int):
-        async with async_session() as session:
-            # We use selectinload to also fetch the transactions belonging to the user
-            statement = select(User).where(User.id == user_id).options(selectinload(User.transactions))
-            result = await session.execute(statement)
-            return result.scalars().first()
+    async def get_user_by_id(self, session: AsyncSession, user_id: int):
+    # REMOVE THE 'async with' LINE. It should just be:
+        result = await session.execute(select(User).where(User.id == user_id).options(selectinload(User.transactions)))
+        return result.scalar_one_or_none()
 
     async def create_user(self, async_session: async_sessionmaker[AsyncSession], user_obj: User):
         async with async_session() as session:
@@ -28,20 +24,42 @@ class CRUD:
             await session.commit()
             await session.refresh(user_obj)
             return user_obj
+        
+    async def update_user(self, session: AsyncSession, user_id: int, data: dict):
+    # Now this call will work because we aren't trying to 'call' the session object
+        user = await self.get_user_by_id(session, user_id)
+        if not user:
+            return None
+    
+        for key, value in data.items():
+            if hasattr(user, key):
+                setattr(user, key, value)
+        await session.commit()
+        await session.refresh(user)
+        return user
+    
+    async def delete_user(self, session: AsyncSession, user_id: int):
+        user = await self.get_user_by_id(session, user_id)
+        if not user:
+            return False
+    
+        await session.delete(user)
+        await session.commit()
+        return True
+
+
+
 
 # ==========================
     #      TRANSACTION METHODS
     # ==========================
 
-    async def get_all_transactions(self, async_session: async_sessionmaker[AsyncSession]):
-        """
-        Get all transaction objects from db, ordered by most recent
-        """
-        async with async_session() as session:
-            # Ordering by created_at instead of date_created
-            statement = select(Transaction).order_by(Transaction.created_at.desc())
-            result = await session.execute(statement)
-            return result.scalars().all()
+    async def get_all_transactions(self, session: AsyncSession):
+ 
+    # Use the session directly
+        statement = select(Transaction).order_by(Transaction.created_at.desc())
+        result = await session.execute(statement)
+        return result.scalars().all()
 
     async def get_transaction_by_id(self, async_session: async_sessionmaker[AsyncSession], txn_id: str):
         """
