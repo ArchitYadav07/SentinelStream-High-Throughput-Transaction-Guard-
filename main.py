@@ -11,6 +11,7 @@ import random
 import json
 import redis.asyncio as redis
 import orjson
+import traceback
 
 app = FastAPI(
     title="Sentinel-Stream API", 
@@ -18,6 +19,7 @@ app = FastAPI(
     docs_url="/"
 )
 
+session_factory = async_sessionmaker(bind=engine, expire_on_commit=False)
 # Database & Redis Initialization
 session = async_sessionmaker(bind=engine, expire_on_commit=False)
 db = CRUD()
@@ -42,51 +44,65 @@ async def register_user(user_data: UserCreateModel):
 @app.get("/users", response_model=List[UserModel])
 async def get_all_users():
     cache_key = "all_users"
+    
+    # 1. Check Redis
     cached = await redis_client.get(cache_key)
     if cached:
-        return json.loads(cached)
+        # orjson is super fast for loading
+        return orjson.loads(cached)
 
-    users = await db.get_all_users(session)
-    if users:
+    # 2. Database Fetch (Ensure session_factory is defined globally!)
+    async with session_factory() as s:
+        users = await db.get_all_users(s)
+        
+        if not users:
+            return []
+
+        # 3. Convert to Pydantic/Dict
+        # model_dump() handles the conversion of SQLAlchemy objects
         users_data = [UserModel.model_validate(u).model_dump() for u in users]
-        await redis_client.setex(cache_key, 60, json.dumps(users_data))
-    return users
+        
+        # 4. Serialize with orjson
+        # datetime is handled automatically by orjson!
+        # We use decode() to turn bytes into a string for Redis
+        json_string = orjson.dumps(users_data).decode()
+        
+        await redis_client.setex(cache_key, 60, json_string)
+        return users_data
 
-@app.get("/users/{user_id}", response_model=UserModel)
-async def get_user_with_their_transaction(user_id: int):
-    cache_key = f"user_profile:{user_id}"
-    cached = await redis_client.get(cache_key)
-    if cached:
-        return json.loads(cached)
-
-    user = await db.get_user_by_id(session, user_id)
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    
-    await redis_client.setex(cache_key, 600, UserModel.model_validate(user).model_dump_json())
-    return user
-
-@app.patch("/users/{user_id}", response_model=UserModel)
+@app.api_route("/users/{user_id}", methods=["PATCH"], response_model=UserModel)
 async def update_user_info(user_id: int, data: dict):
-    updated_user = await db.update_user(session, user_id, data)
-    if not updated_user:
-        raise HTTPException(status_code=404, detail="User not found")
+    async with session_factory() as s:
+        updated_user = await db.update_user(s, user_id, data)
+        if not updated_user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        # Validation
+        result = UserModel.model_validate(updated_user).model_dump()
     
-    # FIX: Invalidate both the profile AND the global list
     await redis_client.delete(f"user_profile:{user_id}")
     await redis_client.delete("all_users")
-    return updated_user
+    return result
 
 @app.delete("/users/{user_id}", status_code=HTTPStatus.NO_CONTENT)
 async def delete_user(user_id: int):
-    success = await db.delete_user(session, user_id)
-    if not success:
-        raise HTTPException(status_code=404, detail="User not found")
+    async with session_factory() as s:
+        success = await db.delete_user(s, user_id)
+        if not success:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        # The db.delete_user method should call s.commit() inside
     
-    # FIX: Clear all related caches
+    # Clear all related caches
     await redis_client.delete(f"user_profile:{user_id}")
     await redis_client.delete("all_users")
+    
+    # For 204 NO_CONTENT, we return None or an empty response
     return None
+
+
+
+
 
 # ==========================
 #     TRANSACTION ENDPOINTS
@@ -112,18 +128,37 @@ async def create_transaction(user_id: int, txn_data: TransactionCreateModel):
     await redis_client.delete(f"user_profile:{user_id}")
     return created_txn
 
-@app.get("/transactions", response_model=List[TransactionModel], tags=["Transactions"])
-async def get_all_transactions():
+@app.get("/transactions", response_model=List[TransactionModel])
+async def get_transactions():
     cache_key = "all_transactions"
+    
+    # 1. Check Redis Cache
     cached = await redis_client.get(cache_key)
     if cached:
-        return json.loads(cached)
+        return orjson.loads(cached)
 
-    txns = await db.get_all_transactions(session)
-    if txns:
-        txns_data = [TransactionModel.model_validate(t).model_dump() for t in txns]
-        await redis_client.setex(cache_key, 60, json.dumps(txns_data))
-    return txns
+    # 2. Open Session
+    async with session_factory() as s:
+        transactions = await db.get_all_transactions(s)
+        
+        if not transactions:
+            return []
+
+        # 3. Serialize while session is open
+        # This converts SQLAlchemy models to Pydantic dicts
+        tx_data = [
+            TransactionModel.model_validate(t).model_dump() 
+            for t in transactions
+        ]
+        
+        # 4. Cache the result (orjson handles the datetime objects)
+        await redis_client.setex(
+            cache_key, 
+            60, 
+            orjson.dumps(tx_data).decode()
+        )
+        
+        return tx_data
 
 @app.get("/transactions/{txn_id}", response_model=TransactionModel, tags=["Transactions"])
 async def get_transaction_by_id(txn_id: str):
