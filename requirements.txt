@@ -20,3 +20,10 @@ SQLAlchemy
 starlette
 typing_extensions
 uvicorn
+joblib
+numpy
+pandas
+scikit-learn
+redis
+pydantic[email]
+orjson

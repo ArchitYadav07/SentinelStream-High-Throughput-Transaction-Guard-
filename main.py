@@ -12,6 +12,13 @@ import json
 import redis.asyncio as redis
 import orjson
 import traceback
+from sklearn.ensemble import IsolationForest
+import joblib
+import numpy as np
+from pathlib import Path
+from app.ml.rules import RuleEngine
+
+
 
 app = FastAPI(
     title="Sentinel-Stream API", 
@@ -110,22 +117,38 @@ async def delete_user(user_id: int):
 
 @app.post("/transactions/{user_id}", response_model=TransactionModel, status_code=HTTPStatus.CREATED, tags=["Transactions"])
 async def create_transaction(user_id: int, txn_data: TransactionCreateModel):
-    simulated_score = round(random.uniform(0.0, 1.0), 2)
-    final_status = "flagged" if simulated_score > 0.8 else txn_data.status
+    
+    # 1. ML Inference
+    import numpy as np
+    # Shape must be (1, n_features) -> [[amount, count]]
+    features = np.array([[float(txn_data.amount), 5]]) 
+    
+    # Get Prediction (-1 is anomaly)
+    prediction = detector.predict(features)[0] 
+    is_anomaly = (prediction == -1)
 
+    # Calculate Probability Score
+    raw_score = detector.decision_function(features)[0]
+    # Sigmoid squash: maps raw score to 0-1 range
+    fraud_score = round(float(1 / (1 + np.exp(raw_score * 10))), 2)
+
+    # 2. Status Logic
+    final_status = "flagged" if is_anomaly else "approved"
+    
+    # 3. DB Persistence
     new_txn = Transaction(
         txn_id=str(uuid.uuid4()), 
         user_id=user_id,
         amount=txn_data.amount,
         status=final_status,
-        fraud_score=simulated_score
+        fraud_score=fraud_score
     )
     
-    created_txn = await db.add_transaction(session, new_txn)
-
-    # Invalidate Cache
-    await redis_client.delete("all_transactions")
-    await redis_client.delete(f"user_profile:{user_id}")
+    # Open the session here
+    async with session_factory() as session:
+        # Pass the ACTIVE session object to the CRUD function
+        created_txn = await db.add_transaction(session, new_txn)
+    
     return created_txn
 
 @app.get("/transactions", response_model=List[TransactionModel])
@@ -200,3 +223,25 @@ async def delete_transaction(txn_id: str):
     await redis_client.delete("all_transactions")
     await redis_client.delete(f"user_profile:{user_id}")
     return None
+
+
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "models" / "fraud_model.joblib"
+
+detector = None
+
+def load_detector():
+    if not MODEL_PATH.exists():
+        print("⚠️ Model file missing.")
+        return None
+    try:
+        # Load the model
+        return joblib.load(MODEL_PATH)
+    except (EOFError, Exception) as e:
+        print(f"❌ Failed to load ML model: {e}")
+        return None
+
+# Global detector instance
+detector = load_detector()
+
+
