@@ -69,16 +69,15 @@ class CRUD:
             statement = select(Transaction).filter(Transaction.txn_id == txn_id)
             result = await session.execute(statement)
             return result.scalars().first()
-
-    async def add_transaction(self, async_session: async_sessionmaker[AsyncSession], transaction: Transaction):
-        """
-        Create a new transaction record
-        """
-        async with async_session() as session:
-            session.add(transaction)
-            await session.commit()
-            await session.refresh(transaction)
-        return transaction
+    
+    @staticmethod
+    async def add_transaction(session, new_txn):
+    # REMOVE: async with session() as s: 
+    # JUST USE the session passed in
+        session.add(new_txn)
+        await session.commit()
+        await session.refresh(new_txn)
+        return new_txn
 
     async def update_transaction(self, async_session: async_sessionmaker[AsyncSession], txn_id: str, data: dict):
         """
