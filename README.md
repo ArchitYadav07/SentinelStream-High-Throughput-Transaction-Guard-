@@ -91,7 +91,6 @@ uvicorn main:app --reload
 * [x] **Week 2:** Core API & PostgreSQL Integration.
 * [x] **Week 3:** ML Engine (Isolation Forest) & Celery Integration.
 * [ ] **Week 4:** Full Service Containerization & Security Audit.
-```
 
 **Would you like me to generate a `locustfile.py` to add to your repository so you can includ
 
