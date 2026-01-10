@@ -1,6 +1,4 @@
-This updated `README.md` incorporates the **Week 4** production requirements, including **Docker orchestration**, **Celery worker** management, and the **Nginx reverse proxy** configuration. It is designed to reflect a high-throughput, "Audit-Ready" system.
 
-```markdown
 <div align="center">
   <h1>🛡️ SentinelStream</h1>
   <h3>High Throughput Transaction Guard</h3>
