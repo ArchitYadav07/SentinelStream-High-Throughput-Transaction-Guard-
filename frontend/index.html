@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SentinelStream | Fraud Guard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .hidden { display: none !important; }
+        .content-section { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-[#1e1e1e] text-gray-400 flex flex-col shrink-0">
+        <div class="p-8 flex items-center gap-3 text-white font-bold text-xl">
+            <i class="fas fa-bolt"></i> SentinelStream
+        </div>
+        <nav class="flex-1 px-4 space-y-2">
+            <a href="#" class="nav-item active flex items-center p-3 rounded-xl gap-3 text-white bg-gray-800" data-target="summary-page">
+                <i class="fas fa-th-large"></i> Overview
+            </a>
+            <a href="#" class="nav-item flex items-center p-3 rounded-xl gap-3 hover:bg-gray-800 hover:text-white transition" data-target="transactions-page">
+                <i class="fas fa-dollar-sign"></i> Transactions
+            </a>
+            <div class="nav-item flex items-center p-3 rounded-xl gap-3 hover:bg-gray-800 hover:text-white cursor-pointer">
+                <i class="fas fa-brain"></i> ML Scores <span class="ml-auto bg-gray-600 px-2 py-0.5 rounded-full text-xs">2</span>
+            </div>
+            <a href="#" class="nav-item flex items-center p-3 rounded-xl gap-3 hover:bg-gray-800 hover:text-white transition mt-10" data-target="settings-page">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+        </nav>
+        <div class="p-8 border-t border-gray-800 space-y-4">
+            <a href="#" class="block text-sm hover:text-white">Help</a>
+            <a href="#" class="block text-sm text-red-400 hover:text-red-300">Log out</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-20 bg-white border-b flex items-center justify-between px-10 shrink-0">
+            <h2 id="page-title" class="text-xl font-bold">Dashboard</h2>
+            <div class="flex items-center gap-6">
+                <div class="relative">
+                    <input type="text" placeholder="Search Transactions" class="bg-gray-100 pl-10 pr-4 py-2 rounded-lg text-sm w-64 focus:outline-none">
+                    <i class="fas fa-search absolute left-3 top-2.5 text-gray-400"></i>
+                </div>
+                <div class="relative cursor-pointer">
+                    <i class="fas fa-bell text-gray-500"></i>
+                    <span class="absolute -top-1 -right-1 bg-black text-white text-[10px] px-1 rounded-full border-2 border-white">4</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <img src="https://i.pravatar.cc/150?img=11" class="w-8 h-8 rounded-full border">
+                    <span class="font-semibold text-sm">Archit Yadav</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-10 overflow-y-auto flex-1">
+            
+            <section id="summary-page" class="content-section space-y-8">
+                <div class="grid grid-cols-3 gap-6">
+                    <div class="bg-black text-white p-6 rounded-[32px] shadow-lg">
+                        <p class="text-gray-400 text-sm">Total Sales</p>
+                        <h3 class="text-3xl font-bold mt-2">$9,328.55</h3>
+                        <p class="text-green-400 text-xs mt-3">↑ +15.6% <span class="text-gray-500 ml-1">+1.4k this week</span></p>
+                    </div>
+                    <div class="bg-white p-6 rounded-[32px] border">
+                        <p class="text-gray-500 text-sm">Visitors</p>
+                        <h3 class="text-3xl font-bold mt-2">12,302</h3>
+                        <p class="text-green-500 text-xs mt-3">↑ +12.7% <span class="text-gray-400 ml-1">+1.2k this week</span></p>
+                    </div>
+                    <div class="bg-white p-6 rounded-[32px] border">
+                        <p class="text-gray-500 text-sm">Fraud Detected</p>
+                        <h3 class="text-3xl font-bold mt-2">963</h3>
+                        <p class="text-red-500 text-xs mt-3">↓ -12.7% <span class="text-gray-400 ml-1">-213</span></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-6">
+                    <div class="col-span-2 bg-white p-8 rounded-[32px] border">
+                        <h4 class="font-bold mb-6">Transactions Risk Analysis</h4>
+                        <canvas id="riskChart" height="120"></canvas>
+                    </div>
+                    <div class="bg-white p-8 rounded-[32px] border flex flex-col items-center">
+                        <h4 class="font-bold w-full text-left mb-6">Top Categories</h4>
+                        <div class="relative w-40 h-40 rounded-full border-[15px] border-black flex items-center justify-center mb-6">
+                            <span class="text-2xl font-bold">$6.2k</span>
+                        </div>
+                        <ul class="w-full space-y-2 text-sm">
+                            <li class="flex justify-between"><span>Electronics</span><span class="font-bold">60%</span></li>
+                            <li class="flex justify-between"><span>Laptops</span><span class="font-bold">25%</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="transactions-page" class="content-section hidden space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold">High-Risk Transactions Table</h2>
+                    <button class="bg-black text-white px-6 py-2 rounded-xl font-semibold">+ Add Transactions</button>
+                </div>
+                <div class="bg-white rounded-[32px] border overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-50 text-gray-500 text-sm">
+                            <tr>
+                                <th class="p-5 text-left font-semibold">Transaction ID</th>
+                                <th class="p-5 text-left font-semibold">User Name</th>
+                                <th class="p-5 text-left font-semibold">Country</th>
+                                <th class="p-5 text-left font-semibold">Amount</th>
+                                <th class="p-5 text-left font-semibold">Fraud Score</th>
+                                <th class="p-5 text-left font-semibold">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tx-table-body" class="text-sm">
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="settings-page" class="content-section hidden flex gap-10">
+                <div class="w-64 space-y-2 shrink-0">
+                    <div class="p-3 bg-gray-100 rounded-xl font-bold text-gray-900">My Account</div>
+                    <div class="p-3 text-gray-500 hover:bg-gray-50 rounded-xl cursor-pointer">Appearance</div>
+                    <div class="p-3 text-gray-500 hover:bg-gray-50 rounded-xl cursor-pointer">Privacy & Safety</div>
+                    <div class="p-3 text-gray-500 hover:bg-gray-50 rounded-xl cursor-pointer">Billing</div>
+                </div>
+                <div class="flex-1 bg-white p-10 rounded-[32px] border">
+                    <h3 class="text-xl font-bold mb-8">My Account</h3>
+                    <div class="space-y-6 max-w-lg">
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-gray-600">Username</label>
+                            <div class="flex gap-2">
+                                <input type="text" value="Zaalima" class="flex-1 bg-gray-50 border p-3 rounded-xl focus:ring-2 ring-black">
+                                <button class="bg-black text-white px-6 rounded-xl font-bold">Edit</button>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-gray-600">Email Address</label>
+                            <input type="email" value="contact@zaalima.com" class="w-full bg-gray-50 border p-3 rounded-xl">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-gray-600">Role</label>
+                            <input type="text" value="Product Manager" readonly class="w-full bg-gray-50 border p-3 rounded-xl text-gray-400">
+                        </div>
+                        <button class="bg-black text-white px-8 py-3 rounded-xl font-bold">Change Password</button>
+                        <hr class="my-10">
+                        <div class="p-6 bg-gray-50 border border-dashed rounded-2xl">
+                            <h4 class="font-bold mb-1">Two-Factor Authentication</h4>
+                            <p class="text-xs text-gray-500 mb-6">Add an extra layer of security to your account.</p>
+                            <button class="w-full py-3 bg-white border rounded-xl font-bold hover:bg-gray-100 transition">Enable 2FA</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
