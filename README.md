@@ -17,6 +17,20 @@
 ## 📌 Project Overview
 **SentinelStream** is a real-time fraud detection system designed for neo-banks. It sits strategically between the payment gateway and the ledger, utilizing a hybrid approach of **rule-based engines** and **predictive ML models** to flag suspicious activity instantly.
 
+
+## 🖥️ UI/UX Showcase (Wireframes)
+The Admin Dashboard provides a centralized view for fraud analysts to monitor transaction velocity and refine ML thresholds.
+
+| **Dashboard Overview** | **Real-time Transactions** |
+| :---: | :---: |
+| ![Home](document/Admin%20Dashboard%20by%20wireframes%20(UI-UX)/Dashboard-Home.png) | ![Transactions](document/Admin%20Dashboard%20by%20wireframes%20(UI-UX)/Dashboard-Transcations.png) |
+| *High-level fraud metrics* | *Granular transaction logs* |
+
+| **Mobile Monitoring** | **System Settings** |
+| :---: | :---: |
+| ![AppView](document/Admin%20Dashboard%20by%20wireframes%20(UI-UX)/Dashboard-Appview.png) | ![Settings](document/Admin%20Dashboard%20by%20wireframes%20(UI-UX)/Dashboard-Settings.png) |
+| *Responsive mobile view* | *ML Threshold & Rule configuration* |
+
 ## 🏗️ Architecture
 * **FastAPI:** High-performance real-time API layer.
 * **Celery & Redis:** Asynchronous task queue for fraud alerts and email notifications.
