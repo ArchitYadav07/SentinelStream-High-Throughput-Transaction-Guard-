@@ -97,6 +97,13 @@ uvicorn main:app --reload
 * **Code Coverage:** Mandatory check for >80% test coverage.
 * **Nginx SSL:** Configured in `nginx/nginx.conf` for secure HTTPS traffic.
 
+
+### 📈 Performance Benchmarking
+We utilized **Locust** to simulate high-throughput traffic and ensure the system maintains < 200ms latency under heavy load.
+
+![Locust Test Result](document/Testing/Locas%20Test.png)
+
+*The system successfully handled sustained concurrent requests with a 0% failure rate.*
 ---
 
 ## 📅 Development Roadmap
